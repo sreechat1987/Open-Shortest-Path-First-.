@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSPF Mastery — CCNA Learning Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d47;
+  --accent: #00d4ff;
+  --accent2: #0077ff;
+  --accent3: #7c3aed;
+  --green: #10b981;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --font: 'Outfit', 'Century Gothic', sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,119,255,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.12) 0%, transparent 50%),
+              radial-gradient(ellipse at 60% 80%, rgba(0,212,255,0.08) 0%, transparent 50%),
+              var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+  0% { transform: translate(0,0); }
+  100% { transform: translate(60px, 60px); }
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 50px;
+  padding: 6px 18px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+  animation: fadeDown 0.8s ease;
+}
+
+.hero-badge .dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.hero h1 {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+  animation: fadeDown 1s ease 0.1s both;
+}
+
+.hero h1 .line1 {
+  display: block;
+  background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero h1 .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 1.2rem;
+  color: var(--muted);
+  max-width: 600px;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+  animation: fadeDown 1s ease 0.2s both;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  position: relative;
+  z-index: 1;
+  animation: fadeDown 1s ease 0.3s both;
+}
+
+.stat { text-align: center; }
+.stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+.stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  animation: bounce 2s infinite;
+  z-index: 1;
+}
+
+.scroll-hint::after {
+  content: '';
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--muted), transparent);
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10, 14, 26, 0.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  gap: 1rem;
+}
+
+.nav-logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.2rem;
+  list-style: none;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.nav-links a:hover { color: var(--accent); background: rgba(0,212,255,0.08); }
+
+/* ===== MAIN LAYOUT ===== */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+
+/* ===== SECTION ===== */
+.section {
+  margin-bottom: 6rem;
+  animation: fadeIn 0.6s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.section-num {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700;
+  color: #fff;
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--accent2), transparent);
+  margin: 2rem 0;
+  opacity: 0.4;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.card:hover {
+  border-color: rgba(0,212,255,0.3);
+  transform: translateY(-2px);
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-icon {
+  font-size: 1.3rem;
+}
+
+/* ===== INFO BOXES ===== */
+.info-box {
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.info-box.blue { background: rgba(0,119,255,0.08); border-color: var(--accent2); }
+.info-box.green { background: rgba(16,185,129,0.08); border-color: var(--green); }
+.info-box.orange { background: rgba(245,158,11,0.08); border-color: var(--orange); }
+.info-box.red { background: rgba(239,68,68,0.08); border-color: var(--red); }
+.info-box.purple { background: rgba(124,58,237,0.08); border-color: var(--accent3); }
+
+.info-box .icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+.info-box .content strong { display: block; font-weight: 700; margin-bottom: 0.3rem; }
+
+/* ===== CODE BLOCKS ===== */
+.code-block {
+  background: #050810;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  position: relative;
+}
+
+.code-header {
+  background: var(--surface2);
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-dots { display: flex; gap: 6px; }
+.code-dots span { width: 12px; height: 12px; border-radius: 50%; }
+.code-dots span:nth-child(1) { background: #ef4444; }
+.code-dots span:nth-child(2) { background: #f59e0b; }
+.code-dots span:nth-child(3) { background: #10b981; }
+
+.code-label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.copy-btn {
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--accent);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover { background: rgba(0,212,255,0.2); }
+.copy-btn.copied { background: rgba(16,185,129,0.2); border-color: var(--green); color: var(--green); }
+
+pre {
+  padding: 1.5rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: #a8d0f0;
+}
+
+.prompt { color: #64748b; }
+.cmd { color: #67e8f9; }
+.kw { color: #c084fc; }
+.val { color: #86efac; }
+.comment { color: #475569; font-style: italic; }
+.addr { color: #fbbf24; }
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+
+/* ===== CONCEPT CARDS ===== */
+.concept-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.concept-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+}
+
+.concept-card:hover { border-color: rgba(0,212,255,0.4); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+.concept-card h3 { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.6rem; }
+.concept-card p { font-size: 0.88rem; color: var(--muted); }
+
+/* ===== PACKET TYPES ===== */
+.packet-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: all 0.2s;
+}
+
+.packet-card:hover { border-color: rgba(0,212,255,0.3); }
+
+.packet-num {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.packet-num.t1 { background: rgba(0,212,255,0.15); color: var(--accent); }
+.packet-num.t2 { background: rgba(124,58,237,0.15); color: var(--accent3); }
+.packet-num.t3 { background: rgba(16,185,129,0.15); color: var(--green); }
+.packet-num.t4 { background: rgba(245,158,11,0.15); color: var(--orange); }
+.packet-num.t5 { background: rgba(239,68,68,0.15); color: var(--red); }
+
+.packet-info h3 { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem; }
+.packet-info p { font-size: 0.85rem; color: var(--muted); }
+.packet-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-right: 6px;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+}
+
+/* ===== NEIGHBOR STATES ===== */
+.state-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+  margin: 2rem 0;
+}
+
+.state-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  cursor: pointer;
+}
+
+.state-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.state-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.3s;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.state-line {
+  width: 2px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--border), var(--border));
+  flex-shrink: 0;
+}
+
+.state-item:last-child .state-line { display: none; }
+
+.state-item.active .state-dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.state-item.active .state-line { background: linear-gradient(to bottom, var(--accent), var(--border)); }
+
+.state-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  margin: 0 0 0.5rem 1rem;
+  flex: 1;
+  transition: all 0.3s;
+}
+
+.state-item.active .state-content { border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.05); }
+
+.state-name { font-weight: 700; font-size: 0.95rem; }
+.state-desc { font-size: 0.83rem; color: var(--muted); margin-top: 0.2rem; }
+.state-detail { font-size: 0.82rem; color: var(--text); margin-top: 0.5rem; display: none; }
+.state-item.active .state-detail { display: block; }
+
+/* ===== ACCORDION ===== */
+.accordion {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.accordion-header {
+  padding: 1.2rem 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  transition: background 0.2s;
+  user-select: none;
+}
+
+.accordion-header:hover { background: rgba(255,255,255,0.03); }
+
+.accordion-arrow {
+  transition: transform 0.3s;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.accordion.open .accordion-arrow { transform: rotate(180deg); }
+
+.accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+  border-top: 0px solid var(--border);
+}
+
+.accordion.open .accordion-body {
+  max-height: 1000px;
+  border-top-width: 1px;
+}
+
+.accordion-body-inner { padding: 1.5rem; }
+
+/* ===== OSPF ANIMATION ===== */
+.ospf-diagram {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 2rem 0;
+  position: relative;
+  overflow: hidden;
+  min-height: 320px;
+}
+
+.router-node {
+  position: absolute;
+  width: 80px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.router-node:hover { transform: scale(1.1); }
+
+.router-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, var(--surface2), var(--border));
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.router-node.active .router-icon {
+  border-color: var(--green);
+  box-shadow: 0 0 20px rgba(16,185,129,0.5);
+  background: rgba(16,185,129,0.1);
+}
+
+.router-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.ospf-link {
+  position: absolute;
+  background: var(--border);
+  height: 2px;
+  transform-origin: left center;
+  transition: background 0.5s, box-shadow 0.5s;
+}
+
+.ospf-link.active {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.packet-dot {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  display: none;
+  z-index: 10;
+}
+
+.sim-controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: #000;
+}
+
+.btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+
+.sim-log {
+  background: #050810;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  min-height: 80px;
+  color: var(--green);
+  white-space: pre-wrap;
+}
+
+/* ===== QUIZ ===== */
+.quiz-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 2rem 0;
+}
+
+.quiz-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 2rem;
+}
+
+.q-dot {
+  height: 4px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+
+.q-dot.done { background: var(--green); }
+.q-dot.current { background: var(--accent); }
+
+.quiz-q { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; color: #fff; }
+.quiz-num { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; }
+
+.quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.quiz-option {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  font-size: 0.92rem;
+  transition: all 0.2s;
+  text-align: left;
+  font-family: var(--font);
+  color: var(--text);
+}
+
+.quiz-option:hover:not(:disabled) { border-color: var(--accent2); background: rgba(0,119,255,0.08); }
+.quiz-option.correct { border-color: var(--green); background: rgba(16,185,129,0.1); color: #fff; }
+.quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); }
+.quiz-option:disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  display: none;
+}
+
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: rgba(16,185,129,0.1); border: 1px solid var(--green); color: var(--green); }
+.quiz-feedback.wrong { background: rgba(239,68,68,0.08); border: 1px solid var(--red); color: #fca5a5; }
+
+.quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+.quiz-score { font-size: 0.88rem; color: var(--muted); }
+
+.quiz-result {
+  text-align: center;
+  padding: 2rem;
+  display: none;
+}
+
+.quiz-result.show { display: block; }
+.quiz-result .score-num { font-size: 4rem; font-weight: 800; color: var(--accent); }
+.quiz-result .score-label { color: var(--muted); font-size: 1.1rem; }
+.quiz-result .score-badge { font-size: 3rem; margin: 1rem 0; }
+
+/* ===== TROUBLESHOOT TABLE ===== */
+.trouble-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.88rem;
+}
+
+.trouble-table th {
+  background: var(--surface2);
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 2px solid var(--border);
+}
+
+.trouble-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.trouble-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ===== STEP REVEAL ===== */
+.steps-container { margin: 1.5rem 0; }
+
+.step {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.4s ease;
+}
+
+.step.visible { opacity: 1; transform: translateX(0); }
+
+.step-num {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  color: #000;
+  margin-top: 2px;
+}
+
+.step-body {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  flex: 1;
+  margin-bottom: 1rem;
+}
+
+.step-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem; }
+.step-desc { font-size: 0.85rem; color: var(--muted); }
+
+/* ===== VERIFICATION COMMANDS ===== */
+.cmd-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.cmd-card-header {
+  background: var(--surface2);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cmd-card-header .cmd-name {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cmd-card-body { display: none; padding: 1.5rem; }
+.cmd-card.open .cmd-card-body { display: block; }
+
+/* ===== SUMMARY GRID ===== */
+.summary-card {
+  background: linear-gradient(135deg, rgba(0,119,255,0.1), rgba(124,58,237,0.1));
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.summary-card:hover { border-color: rgba(0,212,255,0.5); transform: translateY(-4px); }
+.summary-card .sum-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.summary-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem; }
+.summary-card p { font-size: 0.82rem; color: var(--muted); }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 3rem 2rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+footer strong { color: var(--accent); }
+
+/* ===== TAG ===== */
+.tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-right: 6px;
+  margin-bottom: 4px;
+}
+
+.tag.blue { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+.tag.green { background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+.tag.orange { background: rgba(245,158,11,0.12); color: var(--orange); border: 1px solid rgba(245,158,11,0.2); }
+.tag.purple { background: rgba(124,58,237,0.12); color: var(--accent3); border: 1px solid rgba(124,58,237,0.2); }
+.tag.red { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+/* ===== AREA DIAGRAM ===== */
+.area-diagram {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 2rem 0;
+}
+
+.area-box {
+  border: 2px dashed;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.area-box.area0 { border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.03); }
+.area-box.area1 { border-color: rgba(124,58,237,0.4); background: rgba(124,58,237,0.03); }
+.area-box.area2 { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.03); }
+
+.area-label {
+  position: absolute;
+  top: -12px;
+  left: 1rem;
+  background: var(--bg);
+  padding: 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.area0 .area-label { color: var(--accent); }
+.area1 .area-label { color: var(--accent3); }
+.area2 .area-label { color: var(--green); }
+
+.area-routers { display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; justify-content: center; padding: 1rem; }
+
+.mini-router {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-router-icon {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  border: 2px solid;
+}
+
+.area0 .mini-router-icon { border-color: rgba(0,212,255,0.5); background: rgba(0,212,255,0.08); }
+.area1 .mini-router-icon { border-color: rgba(124,58,237,0.5); background: rgba(124,58,237,0.08); }
+.area2 .mini-router-icon { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.08); }
+
+.mini-router-name { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+.asbr-badge { font-size: 0.6rem; background: rgba(245,158,11,0.2); color: var(--orange); border-radius: 4px; padding: 1px 5px; margin-top: 2px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .hero-stats { gap: 1.5rem; }
+  .nav-links { display: none; }
+  .sim-controls { flex-direction: column; }
+  pre { font-size: 0.75rem; }
+  .trouble-table { font-size: 0.78rem; }
+  .trouble-table th, .trouble-table td { padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    CCNA Study Module · Routing Protocols
+  </div>
+  <h1>
+    <span class="line1">Master</span>
+    <span class="line2">OSPF</span>
+  </h1>
+  <p class="hero-sub">Open Shortest Path First — A complete interactive guide for CCNA students. Learn OSPF from fundamentals to configuration with hands-on examples.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Sections</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Quiz Questions</div></div>
+    <div class="stat"><div class="stat-num">15+</div><div class="stat-label">CLI Commands</div></div>
+  </div>
+  <div class="scroll-hint">Scroll to begin</div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">⚡ OSPF Module</div>
+    <ul class="nav-links">
+      <li><a href="#intro">Introduction</a></li>
+      <li><a href="#concepts">Key Concepts</a></li>
+      <li><a href="#packets">Packets</a></li>
+      <li><a href="#states">Neighbor States</a></li>
+      <li><a href="#config">Configuration</a></li>
+      <li><a href="#verify">Verification</a></li>
+      <li><a href="#debug">Debug</a></li>
+      <li><a href="#trouble">Troubleshooting</a></li>
+      <li><a href="#quiz">Quiz</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== SECTION 1: INTRODUCTION ===== -->
+<section class="section" id="intro">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <h2 class="section-title">Introduction to OSPF</h2>
+  </div>
+
+  <div class="info-box blue">
+    <span class="icon">💡</span>
+    <div class="content">
+      <strong>What is OSPF?</strong>
+      OSPF (Open Shortest Path First) is a <strong>link-state routing protocol</strong> standardized by the IETF as RFC 2328. It is widely used in enterprise and ISP networks to dynamically discover and route IP traffic between routers. Unlike older distance-vector protocols, OSPF builds a complete map of the network and uses Dijkstra's SPF algorithm to find the best path.
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">🏢</span> Why OSPF in Enterprise?</div>
+      <p>Enterprise networks require fast convergence, scalability, and loop-free paths. OSPF converges much faster than RIP, supports networks of any size through hierarchical area design, and authenticates routing updates to prevent attacks. It is the protocol of choice for large-scale internal (IGP) routing.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-icon">⚡</span> OSPF vs Distance Vector</div>
+      <p>Distance vector protocols (like RIP) share entire routing tables with neighbors and can suffer from slow convergence and routing loops. OSPF routers share link-state information and independently run the SPF algorithm — making it faster, more efficient, and scalable to large topologies.</p>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="concept-card">
+      <h3>🚀 Fast Convergence</h3>
+      <p>OSPF detects topology changes and recalculates routes in seconds, minimizing network downtime.</p>
+    </div>
+    <div class="concept-card">
+      <h3>♾️ Scalability</h3>
+      <p>Area hierarchy allows OSPF to scale to thousands of routers without flooding the entire network with LSAs.</p>
+    </div>
+    <div class="concept-card">
+      <h3>🔐 Security</h3>
+      <p>Supports MD5 and SHA authentication on all OSPF messages to prevent unauthorized routing updates.</p>
+    </div>
+    <div class="concept-card">
+      <h3>⚖️ ECMP Support</h3>
+      <p>OSPF supports Equal-Cost Multi-Path (ECMP) routing, allowing load balancing across up to 16 equal-cost paths.</p>
+    </div>
+    <div class="concept-card">
+      <h3>🌐 Standard Protocol</h3>
+      <p>Being an open standard (RFC 2328), OSPF works across all vendor equipment — Cisco, Juniper, HP, and more.</p>
+    </div>
+    <div class="concept-card">
+      <h3>📊 Classless Routing</h3>
+      <p>OSPF supports VLSM and CIDR, making it suitable for modern, efficiently-designed IP address schemes.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 2: KEY CONCEPTS ===== -->
+<section class="section" id="concepts">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <h2 class="section-title">Key OSPF Concepts</h2>
+  </div>
+
+  <div class="accordion" onclick="toggleAccordion(this)">
+    <div class="accordion-header">
+      <span>🗺️ Link-State Routing</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-body-inner">
+        <p>In link-state routing, every router maintains a <strong>Link-State Database (LSDB)</strong> that contains a complete picture of the network topology. Each router generates a <strong>Link State Advertisement (LSA)</strong> describing its own links and costs, then floods these LSAs to every other router in the same area. Once all routers have identical LSDBs, each independently runs the <strong>SPF (Dijkstra) algorithm</strong> to calculate the shortest path tree rooted at itself.</p>
+        <div class="info-box green" style="margin-top:1rem;">
+          <span class="icon">✅</span>
+          <div class="content"><strong>Key Benefit:</strong> Because every router has the same map, routing loops are eliminated and convergence is rapid.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion" onclick="toggleAccordion(this)">
+    <div class="accordion-header">
+      <span>🪪 Router ID (RID)</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-body-inner">
+        <p>Every OSPF router is identified by a unique <strong>32-bit Router ID (RID)</strong>, written in dotted-decimal format (e.g., <code>1.1.1.1</code>). The Router ID is chosen using this priority order:</p>
+        <ol style="margin: 1rem 0 0 1.5rem; line-height: 2;">
+          <li>Manually configured with <code>router-id</code> command (preferred)</li>
+          <li>Highest IP address of an active Loopback interface</li>
+          <li>Highest IP address of any active physical interface</li>
+        </ol>
+        <div class="info-box orange" style="margin-top: 1rem;">
+          <span class="icon">⚠️</span>
+          <div class="content"><strong>Best Practice:</strong> Always manually configure the Router ID for predictability. Changes to the RID require an OSPF process restart to take effect.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion" onclick="toggleAccordion(this)">
+    <div class="accordion-header">
+      <span>🗂️ OSPF Areas & Backbone Area 0</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-body-inner">
+        <p>OSPF uses a <strong>two-level hierarchical architecture</strong> to scale efficiently. The network is divided into <strong>areas</strong> — logical groupings of routers that share the same LSDB. All areas must connect to the <strong>Backbone Area (Area 0)</strong>.</p>
+
+        <div class="area-diagram">
+          <div class="area-box area0">
+            <span class="area-label">🔵 AREA 0 — BACKBONE</span>
+            <div class="area-routers">
+              <div class="mini-router">
+                <div class="mini-router-icon">🖥️</div>
+                <div class="mini-router-name">ABR-1</div>
+                <div class="asbr-badge">ABR</div>
+              </div>
+              <div class="mini-router">
+                <div class="mini-router-icon">🖥️</div>
+                <div class="mini-router-name">R-Core</div>
+              </div>
+              <div class="mini-router">
+                <div class="mini-router-icon">🖥️</div>
+                <div class="mini-router-name">ABR-2</div>
+                <div class="asbr-badge">ABR</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="area-box area1">
+              <span class="area-label">🟣 AREA 1</span>
+              <div class="area-routers">
+                <div class="mini-router">
+                  <div class="mini-router-icon">🖥️</div>
+                  <div class="mini-router-name">R1</div>
+                </div>
+                <div class="mini-router">
+                  <div class="mini-router-icon">🖥️</div>
+                  <div class="mini-router-name">R2</div>
+                </div>
+              </div>
+            </div>
+            <div class="area-box area2">
+              <span class="area-label">🟢 AREA 2</span>
+              <div class="area-routers">
+                <div class="mini-router">
+                  <div class="mini-router-icon">🖥️</div>
+                  <div class="mini-router-name">R3</div>
+                </div>
+                <div class="mini-router">
+                  <div class="mini-router-icon">🖥️</div>
+                  <div class="mini-router-name">R4</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 1rem;">
+          <div class="concept-card"><h3>🔵 Backbone Router</h3><p>Has at least one interface in Area 0.</p></div>
+          <div class="concept-card"><h3>🟣 ABR</h3><p>Area Border Router connects two or more OSPF areas. Maintains a separate LSDB per area.</p></div>
+          <div class="concept-card"><h3>🔴 ASBR</h3><p>AS Boundary Router redistributes routes from external routing domains into OSPF.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion" onclick="toggleAccordion(this)">
+    <div class="accordion-header">
+      <span>📨 LSAs (Link State Advertisements)</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-body-inner">
+        <p>LSAs are the fundamental units of information that OSPF routers exchange to build their LSDB. There are several LSA types — for CCNA, the most important are:</p>
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div class="card">
+            <div class="card-title">Type 1 — Router LSA</div>
+            <p style="font-size:0.85rem; color: var(--muted);">Generated by every router. Describes the router's links and costs within an area. Stays within the area.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Type 2 — Network LSA</div>
+            <p style="font-size:0.85rem; color: var(--muted);">Generated by the DR on a multi-access network. Lists all routers on the segment.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Type 3 — Summary LSA</div>
+            <p style="font-size:0.85rem; color: var(--muted);">Generated by ABRs. Summarizes routes between areas. Enables inter-area routing.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Type 5 — External LSA</div>
+            <p style="font-size:0.85rem; color: var(--muted);">Generated by ASBRs. Carries routes redistributed from external routing domains (e.g., EIGRP, BGP).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion" onclick="toggleAccordion(this)">
+    <div class="accordion-header">
+      <span>🧮 SPF Algorithm & DR/BDR Election</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-body-inner">
+        <p>The <strong>Dijkstra Shortest Path First (SPF) algorithm</strong> calculates the best (lowest-cost) path from the local router to every destination in the LSDB. OSPF uses a <strong>cost metric</strong> based on interface bandwidth: <code>Cost = 10⁸ / Bandwidth (bps)</code>.</p>
+        <div class="info-box blue" style="margin-top:1rem;">
+          <span class="icon">📡</span>
+          <div class="content"><strong>DR/BDR Election:</strong> On multi-access networks (e.g., Ethernet), OSPF elects a Designated Router (DR) and Backup Designated Router (BDR) to reduce LSA flooding. The router with the highest OSPF priority wins (default 1); ties are broken by highest Router ID. Priority 0 = never elected DR/BDR.</div>
+        </div>
+        <div class="code-block" style="margin-top: 1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Cost Examples</span>
+          </div>
+          <pre><span class="comment"># Interface Cost = 10^8 / Bandwidth</span>
+<span class="kw">FastEthernet</span>   (<span class="addr">100 Mbps</span>)  → Cost = <span class="val">1</span>
+<span class="kw">Ethernet</span>       (<span class="addr">10 Mbps</span>)   → Cost = <span class="val">10</span>
+<span class="kw">Serial</span>         (<span class="addr">1.544 Mbps</span>) → Cost = <span class="val">64</span>
+<span class="comment"># To change cost manually:</span>
+<span class="prompt">Router(config-if)#</span> <span class="cmd">ip ospf cost</span> <span class="val">100</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 3: PACKET TYPES ===== -->
+<section class="section" id="packets">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <h2 class="section-title">OSPF Packet Types</h2>
+  </div>
+
+  <p style="margin-bottom: 2rem; color: var(--muted);">OSPF uses five distinct packet types. Every packet begins with a common 24-byte header containing the OSPF version, type, Router ID, Area ID, and authentication fields.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="packet-card">
+      <div class="packet-num t1">1</div>
+      <div class="packet-info">
+        <h3>Hello Packet <span class="tag blue">Multicast 224.0.0.5</span> <span class="tag green">Periodic</span></h3>
+        <p>The most important OSPF packet. Sent periodically (every 10s on broadcast, 30s on NBMA) to discover neighbors, verify reachability, and elect DR/BDR. Contains: Router ID, Hello/Dead intervals, Area ID, priority, DR/BDR IPs, authentication data, and list of known neighbors. Two routers become neighbors only when their Hello parameters match.</p>
+      </div>
+    </div>
+    <div class="packet-card">
+      <div class="packet-num t2">2</div>
+      <div class="packet-info">
+        <h3>Database Description (DBD / DD) <span class="tag purple">Adjacency Formation</span></h3>
+        <p>Used during database synchronization (ExStart/Exchange states). Contains a summary of the router's LSDB (LSA headers only, not full LSA content). The router with the highest Router ID becomes the master and controls the sequence numbers. The slave mirrors the sequence numbers and responds with its own DBD packets.</p>
+      </div>
+    </div>
+    <div class="packet-card">
+      <div class="packet-num t3">3</div>
+      <div class="packet-info">
+        <h3>Link State Request (LSR) <span class="tag green">Loading State</span></h3>
+        <p>After exchanging DBDs, a router may find it is missing some LSAs or has outdated versions. It sends LSR packets to request the specific LSAs it needs. Contains the type, Link State ID, and Advertising Router of the requested LSA.</p>
+      </div>
+    </div>
+    <div class="packet-card">
+      <div class="packet-num t4">4</div>
+      <div class="packet-info">
+        <h3>Link State Update (LSU) <span class="tag orange">Data Transfer</span></h3>
+        <p>Contains one or more full LSAs. Sent in response to LSR packets or when a topology change occurs. This is the packet that actually carries the routing information used to build the LSDB. LSUs are flooded throughout the OSPF area.</p>
+      </div>
+    </div>
+    <div class="packet-card">
+      <div class="packet-num t5">5</div>
+      <div class="packet-info">
+        <h3>Link State Acknowledgment (LSAck) <span class="tag red">Reliability</span></h3>
+        <p>OSPF uses explicit acknowledgments to ensure reliable delivery of LSUs. When a router receives an LSU, it must send an LSAck back to confirm receipt. Without this, OSPF would retransmit the LSU on a timer (RxmtInterval).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 4: NEIGHBOR STATES ===== -->
+<section class="section" id="states">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <h2 class="section-title">OSPF Neighbor States</h2>
+  </div>
+
+  <p style="margin-bottom: 2rem; color: var(--muted);">OSPF neighbors go through 7 states before becoming fully adjacent. Click any state to expand details.</p>
+
+  <div class="state-flow" id="stateFlow">
+    <div class="state-item" onclick="activateState(this, 0)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">⭕ DOWN</div>
+        <div class="state-desc">No Hello packets received from this neighbor</div>
+        <div class="state-detail">The initial state. No OSPF Hello packets have been received from the neighbor. The neighbor may be powered off, unreachable, or OSPF may not be configured. The router hasn't heard from this neighbor within the Dead interval.</div>
+      </div>
+    </div>
+    <div class="state-item" onclick="activateState(this, 1)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">🔄 INIT</div>
+        <div class="state-desc">Hello received, but our Router ID not yet seen in neighbor's Hello</div>
+        <div class="state-detail">A Hello packet has been received from the neighbor, but it does not contain our Router ID in its neighbor list. This means the neighbor sees us, but hasn't confirmed two-way communication yet. One-way communication established.</div>
+      </div>
+    </div>
+    <div class="state-item" onclick="activateState(this, 2)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">↔️ 2-WAY</div>
+        <div class="state-desc">Bidirectional communication confirmed. DR/BDR election occurs here.</div>
+        <div class="state-detail">Our Router ID appears in the neighbor's Hello packet — confirming bidirectional communication. On multi-access networks, the DR/BDR election happens in this state. Non-DR/BDR neighbors stop here (they remain in 2-Way with each other, becoming full only with DR/BDR).</div>
+      </div>
+    </div>
+    <div class="state-item" onclick="activateState(this, 3)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">🔀 EXSTART</div>
+        <div class="state-desc">Master/Slave relationship determined. DBD exchange begins.</div>
+        <div class="state-detail">The two routers negotiate master/slave roles to control DBD packet sequencing. The router with the <strong>higher Router ID becomes the Master</strong>. The master sends the first DBD with an initial sequence number; the slave acknowledges using the same sequence number.</div>
+      </div>
+    </div>
+    <div class="state-item" onclick="activateState(this, 4)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">📋 EXCHANGE</div>
+        <div class="state-desc">Full DBD packets exchanged. LSDB summaries shared.</div>
+        <div class="state-detail">Routers exchange full DBD packets containing summaries (headers only) of all LSAs in their LSDB. Each router builds a list of LSAs it needs to request from the neighbor. If the LSDBs are already synchronized, routers move directly to Full state.</div>
+      </div>
+    </div>
+    <div class="state-item" onclick="activateState(this, 5)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">📥 LOADING</div>
+        <div class="state-desc">Missing LSAs requested (LSR) and received (LSU).</div>
+        <div class="state-detail">Routers send LSR packets for any LSAs they are missing or that are newer than their current version. The neighbor responds with LSU packets containing the full LSAs. LSAck packets confirm receipt. This continues until both routers have identical LSDBs.</div>
+      </div>
+    </div>
+    <div class="state-item" onclick="activateState(this, 6)">
+      <div class="state-connector"><div class="state-dot"></div><div class="state-line"></div></div>
+      <div class="state-content">
+        <div class="state-name">✅ FULL</div>
+        <div class="state-desc">Adjacency complete. LSDBs are synchronized. SPF runs.</div>
+        <div class="state-detail">The routers are <strong>fully adjacent</strong>. Their LSDBs are completely synchronized. OSPF now runs the SPF algorithm to calculate the best routes. The adjacency is maintained by continuing to exchange Hello packets. Only DR/BDR adjacencies reach Full state on Ethernet segments.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box orange" style="margin-top: 2rem;">
+    <span class="icon">⚠️</span>
+    <div class="content">
+      <strong>Troubleshooting Tip:</strong> If neighbors are stuck in <strong>EXSTART/EXCHANGE</strong>, check for MTU mismatches. If stuck at <strong>2-WAY</strong> on a point-to-point link, verify that OSPF network type is correctly configured. Neighbors showing <strong>INIT</strong> usually indicates a firewall blocking OSPF packets or a Hello parameter mismatch.
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 5: CONFIGURATION ===== -->
+<section class="section" id="config">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <h2 class="section-title">OSPF Configuration on Cisco Routers</h2>
+  </div>
+
+  <p style="margin-bottom: 1.5rem; color: var(--muted);">Click "Reveal Next Step" to walk through OSPF configuration one step at a time.</p>
+
+  <div class="steps-container" id="configSteps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Enter OSPF Router Configuration Mode</div>
+        <div class="step-desc">Start the OSPF process. The process ID (1–65535) is locally significant — it does not need to match on neighboring routers.</div>
+        <div class="code-block" style="margin-top: 1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Cisco IOS</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="prompt">Router(config)#</span> <span class="cmd">router ospf</span> <span class="val">1</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Set the Router ID</div>
+        <div class="step-desc">Manually configure a stable, unique Router ID. Using a loopback-style address is common best practice (e.g., 1.1.1.1 for Router 1).</div>
+        <div class="code-block" style="margin-top: 1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Cisco IOS</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="prompt">Router(config-router)#</span> <span class="cmd">router-id</span> <span class="addr">1.1.1.1</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Advertise Networks with the Network Command</div>
+        <div class="step-desc">Use the <code>network</code> command with a <strong>wildcard mask</strong> (inverse of subnet mask) to specify which interfaces participate in OSPF and which area they belong to.</div>
+        <div class="code-block" style="margin-top: 1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Cisco IOS</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="comment"># Syntax: network [network-address] [wildcard-mask] area [area-id]</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">network</span> <span class="addr">192.168.1.0</span> <span class="val">0.0.0.255</span> <span class="kw">area</span> <span class="val">0</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">network</span> <span class="addr">10.0.0.0</span> <span class="val">0.0.0.3</span> <span class="kw">area</span> <span class="val">0</span>
+
+<span class="comment"># Alternatively, enable OSPF directly on interface:</span>
+<span class="prompt">Router(config-if)#</span> <span class="cmd">ip ospf</span> <span class="val">1</span> <span class="kw">area</span> <span class="val">0</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Configure Passive Interfaces</div>
+        <div class="step-desc">On interfaces connected to end devices (not other routers), configure <code>passive-interface</code> to stop sending OSPF Hello packets while still advertising the network. This improves security and reduces unnecessary traffic.</div>
+        <div class="code-block" style="margin-top: 1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Cisco IOS</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="prompt">Router(config-router)#</span> <span class="cmd">passive-interface</span> <span class="val">GigabitEthernet0/0</span>
+
+<span class="comment"># To make ALL interfaces passive (then whitelist exceptions):</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">passive-interface default</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">no passive-interface</span> <span class="val">GigabitEthernet0/1</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Complete Configuration Example</div>
+        <div class="step-desc">A full OSPF configuration for a typical router with two interfaces — one connecting to other OSPF routers (active), one connecting to end users (passive).</div>
+        <div class="code-block" style="margin-top: 1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Complete OSPF Config — Router 1</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><span class="prompt">Router(config)#</span> <span class="cmd">router ospf</span> <span class="val">1</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">router-id</span> <span class="addr">1.1.1.1</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">network</span> <span class="addr">192.168.1.0</span> <span class="val">0.0.0.255</span> <span class="kw">area</span> <span class="val">0</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">network</span> <span class="addr">10.0.12.0</span> <span class="val">0.0.0.3</span> <span class="kw">area</span> <span class="val">0</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">passive-interface</span> <span class="val">GigabitEthernet0/0</span>
+<span class="prompt">Router(config-router)#</span> <span class="cmd">end</span>
+<span class="prompt">Router#</span> <span class="cmd">copy running-config startup-config</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 1.5rem;">
+    <button class="btn btn-primary" onclick="revealSteps()">▶ Reveal Next Step</button>
+    <button class="btn btn-outline" onclick="resetSteps()" style="margin-left: 1rem;">↺ Reset</button>
+    <span id="stepCounter" style="margin-left: 1.5rem; color: var(--muted); font-size: 0.88rem;">Step 0 of 5</span>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 6: VERIFICATION ===== -->
+<section class="section" id="verify">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <h2 class="section-title">OSPF Verification Commands</h2>
+  </div>
+
+  <p style="margin-bottom: 2rem; color: var(--muted);">Click each command to see what it does and what to look for in the output.</p>
+
+  <div class="cmd-card" onclick="toggleCmdCard(this)">
+    <div class="cmd-card-header">
+      <span class="cmd-name">show ip ospf</span>
+      <span style="color: var(--muted); font-size: 0.85rem;">▼ Expand</span>
+    </div>
+    <div class="cmd-card-body">
+      <p style="margin-bottom: 1rem; font-size: 0.9rem;">Shows OSPF process information including Router ID, process ID, reference bandwidth, SPF statistics, and area information. Use this to verify the OSPF process is running and check the Router ID.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">show ip ospf output</span>
+          <button class="copy-btn" onclick="event.stopPropagation(); copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="prompt">Router#</span> <span class="cmd">show ip ospf</span>
+
+<span class="comment"> Routing Process "ospf 1" with ID 1.1.1.1</span>
+ Start time: 00:05:32.344, Time elapsed: 01:02:15.112
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+<span class="kw"> Reference bandwidth unit is 100 mbps</span>
+    Area BACKBONE(0)
+        Number of interfaces in this area is 2 (1 loopback)
+<span class="val">        SPF algorithm last executed 00:05:19.164 ago</span>
+        Number of LSA 4, Checksum Sum 0x022AA2</pre>
+      </div>
+      <div class="info-box green" style="margin-top: 1rem;">
+        <span class="icon">🔍</span>
+        <div class="content"><strong>Look for:</strong> Correct Router ID, expected areas, and SPF run time. If SPF runs very frequently, there may be a flapping interface.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-card" onclick="toggleCmdCard(this)">
+    <div class="cmd-card-header">
+      <span class="cmd-name">show ip ospf neighbor</span>
+      <span style="color: var(--muted); font-size: 0.85rem;">▼ Expand</span>
+    </div>
+    <div class="cmd-card-body">
+      <p style="margin-bottom: 1rem; font-size: 0.9rem;">The most used OSPF verification command. Shows neighbor Router IDs, state, dead timer countdown, IP address, and interface. All healthy neighbors should show <strong>FULL</strong> state (or 2WAY for non-DR/BDR peers on multi-access segments).</p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">show ip ospf neighbor output</span>
+          <button class="copy-btn" onclick="event.stopPropagation(); copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="prompt">Router#</span> <span class="cmd">show ip ospf neighbor</span>
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+<span class="val">2.2.2.2</span>           1   <span class="kw">FULL/DR</span>         00:00:37    <span class="addr">10.0.12.2</span>       Gi0/1
+<span class="val">3.3.3.3</span>           1   <span class="kw">FULL/BDR</span>        00:00:36    <span class="addr">10.0.13.3</span>       Gi0/2</pre>
+      </div>
+      <div class="info-box red" style="margin-top: 1rem;">
+        <span class="icon">🚨</span>
+        <div class="content"><strong>Red flag:</strong> If state shows EXSTART, EXCHANGE, or LOADING for a long time — investigate MTU mismatches or authentication issues.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-card" onclick="toggleCmdCard(this)">
+    <div class="cmd-card-header">
+      <span class="cmd-name">show ip ospf interface</span>
+      <span style="color: var(--muted); font-size: 0.85rem;">▼ Expand</span>
+    </div>
+    <div class="cmd-card-body">
+      <p style="margin-bottom: 1rem; font-size: 0.9rem;">Shows per-interface OSPF details including: network type, cost, DR/BDR info, Hello/Dead timers, and number of neighbors. Critical for troubleshooting timer mismatches and verifying DR/BDR roles.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">show ip ospf interface output</span>
+          <button class="copy-btn" onclick="event.stopPropagation(); copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="prompt">Router#</span> <span class="cmd">show ip ospf interface GigabitEthernet0/1</span>
+
+GigabitEthernet0/1 is up, line protocol is up
+  Internet Address <span class="addr">10.0.12.1/30</span>, Area 0, Attached via Network Statement
+  Process ID 1, Router ID <span class="val">1.1.1.1</span>, Network Type <span class="kw">BROADCAST</span>, Cost: <span class="val">1</span>
+  Transmit Delay is 1 sec, State <span class="kw">BDR</span>, Priority 1
+  Designated Router (ID) <span class="val">2.2.2.2</span>, Interface address <span class="addr">10.0.12.2</span>
+  Backup Designated Router (ID) <span class="val">1.1.1.1</span>, Interface address <span class="addr">10.0.12.1</span>
+  Timer intervals configured, Hello <span class="val">10</span>, Dead <span class="val">40</span>, Wait 40, Retransmit 5</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-card" onclick="toggleCmdCard(this)">
+    <div class="cmd-card-header">
+      <span class="cmd-name">show ip route ospf</span>
+      <span style="color: var(--muted); font-size: 0.85rem;">▼ Expand</span>
+    </div>
+    <div class="cmd-card-body">
+      <p style="margin-bottom: 1rem; font-size: 0.9rem;">Filters the routing table to show only OSPF-learned routes. Routes marked <code>O</code> are intra-area, <code>O IA</code> are inter-area (from ABR), <code>O E1/E2</code> are external (from ASBR). Verifies that OSPF is installing the expected routes.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">show ip route ospf output</span>
+          <button class="copy-btn" onclick="event.stopPropagation(); copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="prompt">Router#</span> <span class="cmd">show ip route ospf</span>
+
+      <span class="val">10.0.0.0/30</span> is subnetted, 3 subnets
+<span class="kw">O</span>        <span class="addr">10.0.23.0/30</span> [<span class="val">110/2</span>] via 10.0.12.2, 00:45:22, GigabitEthernet0/1
+<span class="kw">O IA</span>     <span class="addr">172.16.0.0/24</span> [<span class="val">110/3</span>] via 10.0.12.2, 00:30:10, GigabitEthernet0/1
+<span class="comment">       [110/cost] — 110 is OSPF admin distance, cost is the metric</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-card" onclick="toggleCmdCard(this)">
+    <div class="cmd-card-header">
+      <span class="cmd-name">show ip protocols</span>
+      <span style="color: var(--muted); font-size: 0.85rem;">▼ Expand</span>
+    </div>
+    <div class="cmd-card-body">
+      <p style="margin-bottom: 1rem; font-size: 0.9rem;">Shows a summary of all active routing protocols on the router, including OSPF process ID, Router ID, networks being advertised, maximum path count, and redistribution information. Useful for a quick protocol overview.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">show ip protocols output</span>
+          <button class="copy-btn" onclick="event.stopPropagation(); copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="prompt">Router#</span> <span class="cmd">show ip protocols</span>
+
+Routing Protocol is "<span class="kw">ospf 1</span>"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID <span class="val">1.1.1.1</span>
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+<span class="kw">  Maximum path: 4</span>
+  Routing for Networks:
+    <span class="addr">192.168.1.0 0.0.0.255</span> area 0
+    <span class="addr">10.0.12.0 0.0.0.3</span> area 0</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 7: DEBUG ===== -->
+<section class="section" id="debug">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <h2 class="section-title">OSPF Debug Commands</h2>
+  </div>
+
+  <div class="info-box red">
+    <span class="icon">🚨</span>
+    <div class="content">
+      <strong>Warning — Use Debug Carefully!</strong>
+      Debug commands generate real-time output and can cause high CPU usage on production routers. Always use <code>undebug all</code> or <code>no debug all</code> when finished. On a busy router, consider using <code>debug ip ospf adj</code> with an access-list filter to limit output.
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top: 2rem;">
+    <div class="concept-card">
+      <h3>🔗 debug ip ospf adj</h3>
+      <p>Shows adjacency state changes in real time. Use when two routers are not forming adjacency or are stuck in a non-Full state. Reveals Hello mismatches and authentication failures.</p>
+    </div>
+    <div class="concept-card">
+      <h3>⚡ debug ip ospf events</h3>
+      <p>Shows all OSPF events including SPF calculations, LSA originations, and state transitions. Use when the routing table is not stabilizing or routes are flapping.</p>
+    </div>
+    <div class="concept-card">
+      <h3>👋 debug ip ospf hello</h3>
+      <p>Shows Hello packet details including Hello/Dead timers and area IDs. Use specifically to identify Hello parameter mismatches when neighbors won't form.</p>
+    </div>
+  </div>
+
+  <div class="code-block" style="margin-top: 2rem;">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Debug Commands</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><span class="comment"># Enable debug (use with caution on production routers!)</span>
+<span class="prompt">Router#</span> <span class="cmd">debug ip ospf adj</span>
+<span class="prompt">Router#</span> <span class="cmd">debug ip ospf events</span>
+<span class="prompt">Router#</span> <span class="cmd">debug ip ospf hello</span>
+
+<span class="comment"># Always disable when done:</span>
+<span class="prompt">Router#</span> <span class="cmd">undebug all</span>
+<span class="comment"># or shorthand:</span>
+<span class="prompt">Router#</span> <span class="cmd">u all</span>
+
+<span class="comment"># Sample debug ip ospf adj output:</span>
+<span class="val">OSPF-1 ADJ   Gi0/1: Rcv DBD from 2.2.2.2 seq 0x1C02 opt 0x52 flag 0x7 len 32</span>
+<span class="val">OSPF-1 ADJ   Gi0/1: 2.2.2.2 Negotiation done. We are the SLAVE</span>
+<span class="val">OSPF-1 ADJ   Gi0/1: Neighbor change from EXSTART to EXCHANGE</span></pre>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 8: TROUBLESHOOTING ===== -->
+<section class="section" id="trouble">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <h2 class="section-title">Troubleshooting OSPF</h2>
+  </div>
+
+  <table class="trouble-table">
+    <thead>
+      <tr>
+        <th>🔴 Problem</th>
+        <th>💬 Symptom</th>
+        <th>🔍 Verify With</th>
+        <th>✅ Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Hello/Dead Timer Mismatch</strong></td>
+        <td>Neighbors won't form. State stays in INIT.</td>
+        <td><code>show ip ospf interface</code></td>
+        <td>Set matching timers: <code>ip ospf hello-interval</code> and <code>ip ospf dead-interval</code> on both sides.</td>
+      </tr>
+      <tr>
+        <td><strong>Area ID Mismatch</strong></td>
+        <td>No adjacency. Debug shows wrong area.</td>
+        <td><code>debug ip ospf adj</code></td>
+        <td>Ensure both routers have the same Area ID for their shared interface. Check <code>network</code> commands.</td>
+      </tr>
+      <tr>
+        <td><strong>Authentication Mismatch</strong></td>
+        <td>Adjacency fails. Auth errors in debug.</td>
+        <td><code>debug ip ospf adj</code></td>
+        <td>Verify authentication type and password match on both ends. Check <code>ip ospf authentication-key</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Network Type Mismatch</strong></td>
+        <td>Adjacency reaches FULL but routes missing.</td>
+        <td><code>show ip ospf interface</code></td>
+        <td>Ensure both sides have matching OSPF network type: <code>ip ospf network point-to-point</code> or <code>broadcast</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Missing Network Statement</strong></td>
+        <td>Interface not participating in OSPF. Routes not advertised.</td>
+        <td><code>show ip protocols</code></td>
+        <td>Add correct <code>network</code> command with proper wildcard mask and area, or use <code>ip ospf [pid] area [area]</code> on interface.</td>
+      </tr>
+      <tr>
+        <td><strong>MTU Mismatch</strong></td>
+        <td>Neighbors stuck in EXSTART/EXCHANGE indefinitely.</td>
+        <td><code>show interfaces</code></td>
+        <td>Set matching MTU: <code>ip mtu 1500</code> or use <code>ip ospf mtu-ignore</code> as a workaround.</td>
+      </tr>
+      <tr>
+        <td><strong>Duplicate Router ID</strong></td>
+        <td>Unexpected route flapping or adjacency issues.</td>
+        <td><code>show ip ospf</code></td>
+        <td>Assign unique Router IDs. Use <code>clear ip ospf process</code> after changing the RID.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="code-block" style="margin-top: 2rem;">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">Troubleshooting Toolkit — Quick Reference</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><span class="comment"># Step 1: Verify OSPF neighbors are forming</span>
+<span class="prompt">Router#</span> <span class="cmd">show ip ospf neighbor</span>
+
+<span class="comment"># Step 2: Check interface OSPF parameters</span>
+<span class="prompt">Router#</span> <span class="cmd">show ip ospf interface</span>
+
+<span class="comment"># Step 3: Verify networks being advertised</span>
+<span class="prompt">Router#</span> <span class="cmd">show ip protocols</span>
+
+<span class="comment"># Step 4: Real-time adjacency debugging</span>
+<span class="prompt">Router#</span> <span class="cmd">debug ip ospf adj</span>
+
+<span class="comment"># Step 5: Verify routes installed in routing table</span>
+<span class="prompt">Router#</span> <span class="cmd">show ip route ospf</span>
+
+<span class="comment"># Reset OSPF process (use with caution):</span>
+<span class="prompt">Router#</span> <span class="cmd">clear ip ospf process</span></pre>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 9: SIMULATION ===== -->
+<section class="section" id="sim">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <h2 class="section-title">OSPF Neighbor Formation Simulator</h2>
+  </div>
+
+  <p style="margin-bottom: 1.5rem; color: var(--muted);">Watch OSPF neighbor formation happen step-by-step between two routers. Click the buttons to simulate each phase.</p>
+
+  <div class="ospf-diagram" id="ospfDiagram">
+    <!-- Routers positioned via JS -->
+    <div id="routerA" class="router-node" style="left: 80px; top: 50%; transform: translateY(-50%);">
+      <div class="router-icon">🖥️</div>
+      <div class="router-label">R1 (1.1.1.1)</div>
+    </div>
+    <div id="routerB" class="router-node" style="right: 80px; top: 50%; transform: translateY(-50%);">
+      <div class="router-icon">🖥️</div>
+      <div class="router-label">R2 (2.2.2.2)</div>
+    </div>
+    <div id="ospfLink" class="ospf-link" style="top: 50%; left: 160px; width: calc(100% - 320px); transform: translateY(-50%);"></div>
+    <div id="packetDot" class="packet-dot"></div>
+    <div id="simStateLabel" style="position:absolute; bottom: 15px; left: 50%; transform: translateX(-50%); font-size: 0.78rem; color: var(--muted); font-family: var(--mono); white-space: nowrap;"></div>
+  </div>
+
+  <div class="sim-controls">
+    <button class="btn btn-primary" onclick="simStep('hello')">1. Send Hello</button>
+    <button class="btn btn-primary" onclick="simStep('init')">2. INIT State</button>
+    <button class="btn btn-primary" onclick="simStep('twoway')">3. 2-Way</button>
+    <button class="btn btn-primary" onclick="simStep('exstart')">4. ExStart</button>
+    <button class="btn btn-primary" onclick="simStep('exchange')">5. Exchange DBD</button>
+    <button class="btn btn-primary" onclick="simStep('full')">6. FULL ✅</button>
+    <button class="btn btn-outline" onclick="simReset()">↺ Reset</button>
+  </div>
+
+  <div class="sim-log" id="simLog">▶ Click the buttons above to simulate OSPF neighbor formation...</div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SECTION 10: QUIZ ===== -->
+<section class="section" id="quiz">
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <h2 class="section-title">Knowledge Check Quiz</h2>
+  </div>
+
+  <div class="quiz-container" id="quizContainer">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div id="quizContent"></div>
+    <div id="quizResult" class="quiz-result"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ===== SUMMARY ===== -->
+<section class="section" id="summary">
+  <div class="section-header">
+    <div class="section-num">11</div>
+    <h2 class="section-title">Summary</h2>
+  </div>
+
+  <div class="info-box blue">
+    <span class="icon">🎓</span>
+    <div class="content">
+      <strong>You've covered all core OSPF concepts for CCNA!</strong> Here's a quick recap of the most important points to remember.
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top: 2rem;">
+    <div class="summary-card"><div class="sum-icon">🗺️</div><h3>Link-State Protocol</h3><p>OSPF builds a complete network map (LSDB) and uses Dijkstra's SPF to find best paths. No routing loops.</p></div>
+    <div class="summary-card"><div class="sum-icon">🪪</div><h3>Router ID</h3><p>Always manually set with <code>router-id</code>. Must be unique per OSPF domain. Changes require process restart.</p></div>
+    <div class="summary-card"><div class="sum-icon">🗂️</div><h3>Area 0 is King</h3><p>All OSPF areas must connect to Area 0 (backbone). ABRs connect areas. ASBRs connect to external domains.</p></div>
+    <div class="summary-card"><div class="sum-icon">👋</div><h3>Hello Packets</h3><p>Hello/Dead timers, Area ID, and authentication must match for adjacency to form. Check these first when troubleshooting.</p></div>
+    <div class="summary-card"><div class="sum-icon">✅</div><h3>FULL State = Healthy</h3><p>OSPF neighbors should show FULL state. Stuck states (EXSTART, EXCHANGE) often indicate MTU or authentication issues.</p></div>
+    <div class="summary-card"><div class="sum-icon">🔧</div><h3>Key Commands</h3><p><code>show ip ospf neighbor</code> is your #1 command. Always start troubleshooting there.</p></div>
+    <div class="summary-card"><div class="sum-icon">🌐</div><h3>Wildcard Masks</h3><p>The <code>network</code> command uses wildcard masks (inverse of subnet mask). 255.255.255.0 → 0.0.0.255.</p></div>
+    <div class="summary-card"><div class="sum-icon">🔇</div><h3>Passive Interface</h3><p>Use <code>passive-interface</code> on LAN interfaces facing end devices. Stops Hello packets but still advertises the network.</p></div>
+    <div class="summary-card"><div class="sum-icon">💰</div><h3>Cost Metric</h3><p>OSPF cost = 10⁸ / Bandwidth. Lower cost = preferred path. Adjust with <code>ip ospf cost</code> or tune reference bandwidth.</p></div>
+  </div>
+
+  <div class="code-block" style="margin-top: 3rem;">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-label">OSPF Quick Reference Cheat Sheet</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><span class="comment">============ OSPF CHEAT SHEET ============</span>
+<span class="kw">Admin Distance:</span>    <span class="val">110</span>
+<span class="kw">Hello Timer:</span>       <span class="val">10s</span> (broadcast) | <span class="val">30s</span> (NBMA)
+<span class="kw">Dead Timer:</span>        <span class="val">4x Hello</span>
+<span class="kw">Multicast DR/BDR:</span>  <span class="addr">224.0.0.6</span>
+<span class="kw">Multicast All:</span>     <span class="addr">224.0.0.5</span>
+<span class="kw">Cost Formula:</span>      10^8 / Bandwidth
+<span class="kw">Protocol Number:</span>   <span class="val">89</span>
+<span class="kw">RFC:</span>               <span class="val">2328</span> (OSPFv2), <span class="val">5340</span> (OSPFv3)
+
+<span class="comment">--------- CONFIG TEMPLATE ---------</span>
+<span class="prompt">R(config)#</span> <span class="cmd">router ospf</span> <span class="val">1</span>
+<span class="prompt">R(config-router)#</span> <span class="cmd">router-id</span> <span class="addr">X.X.X.X</span>
+<span class="prompt">R(config-router)#</span> <span class="cmd">network</span> <span class="addr">A.B.C.D</span> <span class="val">W.X.Y.Z</span> <span class="kw">area</span> <span class="val">N</span>
+<span class="prompt">R(config-router)#</span> <span class="cmd">passive-interface</span> <span class="val">INT</span>
+
+<span class="comment">--------- VERIFICATION ---------</span>
+<span class="prompt">R#</span> <span class="cmd">show ip ospf neighbor</span>
+<span class="prompt">R#</span> <span class="cmd">show ip ospf interface</span>
+<span class="prompt">R#</span> <span class="cmd">show ip route ospf</span>
+<span class="prompt">R#</span> <span class="cmd">show ip protocols</span></pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>📡 <strong>OSPF Learning Module</strong> — Designed for CCNA Students</p>
+  <p style="margin-top: 0.5rem;">Based on Cisco IOS and CCNA R&S exam objectives · RFC 2328</p>
+</footer>
+
+<script>
+// ===== ACCORDION =====
+function toggleAccordion(el) {
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.accordion').forEach(a => a.classList.remove('open'));
+  if (!isOpen) el.classList.add('open');
+}
+
+// ===== CMD CARD =====
+function toggleCmdCard(el) {
+  el.classList.toggle('open');
+}
+
+// ===== COPY CODE =====
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ===== NEIGHBOR STATES =====
+function activateState(el, idx) {
+  document.querySelectorAll('.state-item').forEach((s, i) => {
+    s.classList.toggle('active', i === idx);
+  });
+}
+
+// ===== STEP REVEAL =====
+let currentStep = 0;
+const steps = document.querySelectorAll('.step');
+
+function revealSteps() {
+  if (currentStep < steps.length) {
+    steps[currentStep].classList.add('visible');
+    currentStep++;
+    document.getElementById('stepCounter').textContent = `Step ${currentStep} of ${steps.length}`;
+  }
+}
+
+function resetSteps() {
+  currentStep = 0;
+  steps.forEach(s => s.classList.remove('visible'));
+  document.getElementById('stepCounter').textContent = 'Step 0 of 5';
+}
+
+// ===== SIMULATION =====
+const simMessages = {
+  hello: {
+    log: `[HELLO] R1 sends Hello to 224.0.0.5 (All OSPF Routers)\n  → Hello Interval: 10s | Dead Interval: 40s | Area: 0\n  → R1 Router ID: 1.1.1.1 | Known Neighbors: (none yet)\n[HELLO] R2 receives Hello from R1. R1 not in neighbor list yet.\n  → R2 transitions to INIT state for R1`,
+    state: 'R1: DOWN → INIT  |  R2: DOWN → INIT',
+    dotDir: 'lr'
+  },
+  init: {
+    log: `[INIT] R2 sends Hello to 224.0.0.5\n  → R2 includes R1 (1.1.1.1) in its neighbor list\n[INIT] R1 receives R2's Hello — sees its own RID listed!\n  → Both routers confirm two-way communication\n  → Transitioning to 2-WAY state...`,
+    state: 'R1: INIT → 2-WAY  |  R2: INIT → 2-WAY',
+    dotDir: 'rl'
+  },
+  twoway: {
+    log: `[2-WAY] Bidirectional communication confirmed!\n  → DR/BDR Election (on broadcast networks):\n  → R2 wins DR (higher RID: 2.2.2.2)\n  → R1 becomes BDR (second highest: 1.1.1.1)\n  → Non-DR/BDR pairs stay at 2-Way with each other\n  → R1 and R2 proceed to ExStart (they ARE DR/BDR)`,
+    state: 'R1: 2-WAY → EXSTART  |  R2 elected DR',
+    dotDir: 'lr'
+  },
+  exstart: {
+    log: `[EXSTART] Master/Slave negotiation begins\n  → R2 (2.2.2.2) has higher RID → becomes MASTER\n  → R1 (1.1.1.1) becomes SLAVE\n  → Master sends DBD with initial seq# 0x1C02\n  → Slave responds, mirroring sequence number\n  → Roles established! Transitioning to EXCHANGE...`,
+    state: 'R1: SLAVE  |  R2: MASTER  |  State: EXCHANGE',
+    dotDir: 'rl'
+  },
+  exchange: {
+    log: `[EXCHANGE] Full DBD packets exchanged\n  → R1 → R2: DBD (LSDB summary: 3 LSA headers)\n  → R2 → R1: DBD (LSDB summary: 4 LSA headers)\n  → R1 discovers it's missing 2 LSAs from R2\n  → R1 builds LSR list: LSA Type 1 (2.2.2.2), Type 2\n  → Transitioning to LOADING state...`,
+    state: 'Exchanging LSDB summaries → LOADING',
+    dotDir: 'lr'
+  },
+  full: {
+    log: `[LOADING] R1 sends LSR for missing LSAs\n  → R2 responds with LSU containing full LSAs\n  → R1 sends LSAck to confirm receipt\n  → LSDBs are now SYNCHRONIZED!\n\n✅ [FULL] Adjacency Complete!\n  → Both routers run SPF algorithm\n  → Best routes calculated and installed in routing table\n  → show ip ospf neighbor → State: FULL/DR`,
+    state: '✅ FULL ADJACENCY ESTABLISHED',
+    dotDir: 'rl'
+  }
+};
+
+let simAnimating = false;
+
+function simStep(type) {
+  if (simAnimating) return;
+  const msg = simMessages[type];
+  document.getElementById('simLog').textContent = msg.log;
+  document.getElementById('simStateLabel').textContent = msg.state;
+  
+  const link = document.getElementById('ospfLink');
+  link.classList.add('active');
+
+  if (type === 'full') {
+    document.getElementById('routerA').classList.add('active');
+    document.getElementById('routerB').classList.add('active');
+  }
+
+  animatePacket(msg.dotDir);
+}
+
+function animatePacket(dir) {
+  simAnimating = true;
+  const dot = document.getElementById('packetDot');
+  const diagram = document.getElementById('ospfDiagram');
+  const dw = diagram.offsetWidth;
+  dot.style.display = 'block';
+  dot.style.top = '50%';
+  dot.style.transform = 'translateY(-50%)';
+
+  let start = dir === 'lr' ? 160 : dw - 160;
+  let end = dir === 'lr' ? dw - 160 : 160;
+  let pos = start;
+  const speed = (end - start) / 60;
+
+  const anim = setInterval(() => {
+    pos += speed;
+    dot.style.left = pos + 'px';
+    if ((speed > 0 && pos >= end) || (speed < 0 && pos <= end)) {
+      clearInterval(anim);
+      dot.style.display = 'none';
+      simAnimating = false;
+    }
+  }, 16);
+}
+
+function simReset() {
+  document.getElementById('simLog').textContent = '▶ Click the buttons above to simulate OSPF neighbor formation...';
+  document.getElementById('simStateLabel').textContent = '';
+  document.getElementById('ospfLink').classList.remove('active');
+  document.getElementById('routerA').classList.remove('active');
+  document.getElementById('routerB').classList.remove('active');
+  document.getElementById('packetDot').style.display = 'none';
+}
+
+// ===== QUIZ =====
+const quizData = [
+  {
+    q: "Which OSPF neighbor state indicates that LSDB synchronization is complete and the adjacency is fully established?",
+    options: ["2-Way", "Exchange", "Loading", "Full"],
+    answer: 3,
+    explanation: "FULL state means the two routers have identical LSDBs and the SPF algorithm has run. This is the healthy operational state for OSPF adjacencies."
+  },
+  {
+    q: "What is the OSPF Hello multicast address used to communicate with ALL OSPF routers on a segment?",
+    options: ["224.0.0.6", "224.0.0.5", "255.255.255.255", "10.0.0.1"],
+    answer: 1,
+    explanation: "224.0.0.5 is used by OSPF routers to send Hellos to ALL OSPF routers. 224.0.0.6 is used specifically to reach DR/BDR routers."
+  },
+  {
+    q: "A network administrator adds 'network 10.1.1.0 0.0.0.255 area 0' to OSPF. Which interfaces will participate in OSPF?",
+    options: [
+      "Only the interface with IP 10.1.1.1",
+      "All interfaces with IPs in the 10.1.1.0/24 range",
+      "All interfaces on the router",
+      "Only GigabitEthernet interfaces"
+    ],
+    answer: 1,
+    explanation: "The wildcard mask 0.0.0.255 matches any IP in the 10.1.1.0/24 subnet. All interfaces whose IP falls within this range will be placed into OSPF Area 0."
+  },
+  {
+    q: "Two OSPF routers are stuck in the EXSTART state. What is the MOST likely cause?",
+    options: [
+      "Hello timer mismatch",
+      "Area ID mismatch",
+      "MTU size mismatch",
+      "Passive interface configured"
+    ],
+    answer: 2,
+    explanation: "MTU mismatches cause routers to get stuck in EXSTART or EXCHANGE because DBD packets exceeding the MTU are dropped. Use 'show interfaces' to verify MTU and 'ip ospf mtu-ignore' as a workaround."
+  },
+  {
+    q: "What is the administrative distance of OSPF?",
+    options: ["90", "100", "110", "120"],
+    answer: 2,
+    explanation: "OSPF has an administrative distance of 110. For comparison: EIGRP internal = 90, RIP = 120, BGP external = 20. A lower AD means the protocol is preferred."
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function initQuiz() {
+  const progress = document.getElementById('quizProgress');
+  progress.innerHTML = quizData.map((_, i) => `<div class="q-dot" id="qdot${i}"></div>`).join('');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentQ >= quizData.length) {
+    showResult();
+    return;
+  }
+  answered = false;
+  const q = quizData[currentQ];
+  document.getElementById('quizContent').innerHTML = `
+    <div class="quiz-num">Question ${currentQ + 1} of ${quizData.length}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `
+        <button class="quiz-option" onclick="selectAnswer(this, ${i})">${opt}</button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <div class="quiz-nav">
+      <span class="quiz-score">Score: ${score}/${currentQ}</span>
+      <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn" style="display:none;">Next →</button>
+    </div>
+  `;
+  updateProgress();
+}
+
+function selectAnswer(btn, idx) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[currentQ];
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach(o => o.disabled = true);
+  
+  const feedback = document.getElementById('qFeedback');
+  if (idx === q.answer) {
+    score++;
+    btn.classList.add('correct');
+    options[q.answer].classList.add('correct');
+    feedback.innerHTML = `✅ <strong>Correct!</strong> ${q.explanation}`;
+    feedback.className = 'quiz-feedback show correct';
+  } else {
+    btn.classList.add('wrong');
+    options[q.answer].classList.add('correct');
+    feedback.innerHTML = `❌ <strong>Not quite.</strong> ${q.explanation}`;
+    feedback.className = 'quiz-feedback show wrong';
+  }
+  
+  const qdot = document.getElementById(`qdot${currentQ}`);
+  if (qdot) qdot.classList.add(idx === q.answer ? 'done' : '');
+  
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+function updateProgress() {
+  quizData.forEach((_, i) => {
+    const dot = document.getElementById(`qdot${i}`);
+    if (dot) {
+      if (i < currentQ) dot.classList.add('done');
+      else if (i === currentQ) dot.classList.add('current');
+      else { dot.classList.remove('done'); dot.classList.remove('current'); }
+    }
+  });
+}
+
+function showResult() {
+  document.getElementById('quizContent').style.display = 'none';
+  const pct = Math.round((score / quizData.length) * 100);
+  let badge = pct === 100 ? '🏆' : pct >= 80 ? '⭐' : pct >= 60 ? '👍' : '📚';
+  let msg = pct === 100 ? 'Perfect Score! You nailed it!' : pct >= 80 ? 'Great job! Almost there.' : pct >= 60 ? 'Good effort! Review the sections above.' : 'Keep studying — you\'ve got this!';
+  
+  const result = document.getElementById('quizResult');
+  result.innerHTML = `
+    <div class="score-badge">${badge}</div>
+    <div class="score-num">${score}/${quizData.length}</div>
+    <div class="score-label">${pct}% — ${msg}</div>
+    <button class="btn btn-primary" onclick="restartQuiz()" style="margin-top: 2rem;">↺ Try Again</button>
+  `;
+  result.classList.add('show');
+}
+
+function restartQuiz() {
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('quizContent').style.display = '';
+  document.getElementById('quizResult').classList.remove('show');
+  initQuiz();
+}
+
+// ===== INIT =====
+initQuiz();
+
+// Activate first state on load
+activateState(document.querySelector('.state-item'), 0);
+</script>
+</body>
+</html>
